@@ -80,6 +80,8 @@ type Provider interface {
 	TLSConfig(daemon string) *TLSConfig
 
 	SetForTest(t testing.TB, key string, value interface{})
+
+	RedisConfig() (*RedisConfig, error)
 }
 
 type ProviderErrorHandlers interface {
@@ -102,4 +104,8 @@ type ProviderAuthorizers interface {
 type ProviderMutators interface {
 	MutatorConfig(id string, overrides json.RawMessage, destination interface{}) error
 	MutatorIsEnabled(id string) bool
+}
+
+type ConfigProvider interface {
+	ConfigProvider() Provider
 }

@@ -21,6 +21,8 @@ import (
 	"github.com/ory/oathkeeper/pipeline/mutate"
 	"github.com/ory/oathkeeper/rule"
 	"github.com/ory/oathkeeper/x"
+
+	redisclient "github.com/ory/oathkeeper/redis"
 )
 
 type Registry interface {
@@ -32,6 +34,8 @@ type Registry interface {
 	BuildVersion() string
 	BuildDate() string
 	BuildHash() string
+
+	configuration.ConfigProvider
 
 	ProxyRequestHandler() proxy.RequestHandler
 	HealthxReadyCheckers() healthx.ReadyCheckers
@@ -55,6 +59,8 @@ type Registry interface {
 
 	x.RegistryWriter
 	x.RegistryLogger
+
+	redisclient.RedisClientProvider
 }
 
 func NewRegistry(c configuration.Provider) Registry {

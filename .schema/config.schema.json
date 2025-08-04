@@ -1146,6 +1146,14 @@
     }
   },
   "properties": {
+    "redis": {
+      "type": "object",
+      "properties": {
+        "addr": { "type": "string" },
+        "password": { "type": "string" },
+        "db": { "type": "integer" }
+      }
+    },
     "serve": {
       "title": "HTTP(s)",
       "additionalProperties": false,

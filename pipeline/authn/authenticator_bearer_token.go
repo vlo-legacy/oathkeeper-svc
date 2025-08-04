@@ -5,17 +5,21 @@ package authn
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/pkg/errors"
 	"github.com/tidwall/gjson"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/trace"
 
+	"github.com/go-redis/redis/v8"
 	"github.com/ory/oathkeeper/driver/configuration"
 	"github.com/ory/oathkeeper/helper"
 	"github.com/ory/oathkeeper/pipeline"
+	redisclient "github.com/ory/oathkeeper/redis"
 	"github.com/ory/oathkeeper/x/header"
 	"github.com/ory/x/otelx"
 	"github.com/ory/x/stringsx"
@@ -73,14 +77,15 @@ func (a *AuthenticatorBearerTokenConfiguration) GetForceMethod() string {
 }
 
 type AuthenticatorBearerToken struct {
-	c      configuration.Provider
-	client *http.Client
-	tracer trace.Tracer
+	c           configuration.Provider
+	client      *http.Client
+	redisClient *redisclient.RedisClient
+	tracer      trace.Tracer
 }
 
 var _ AuthenticatorForwardConfig = new(AuthenticatorBearerTokenConfiguration)
 
-func NewAuthenticatorBearerToken(c configuration.Provider, provider trace.TracerProvider) *AuthenticatorBearerToken {
+func NewAuthenticatorBearerToken(c configuration.Provider, provider trace.TracerProvider, redisClient *redisclient.RedisClient) *AuthenticatorBearerToken {
 	return &AuthenticatorBearerToken{
 		c: c,
 		client: &http.Client{
@@ -89,7 +94,8 @@ func NewAuthenticatorBearerToken(c configuration.Provider, provider trace.Tracer
 				otelhttp.WithTracerProvider(provider),
 			),
 		},
-		tracer: provider.Tracer("oauthkeeper/pipeline/authn"),
+		redisClient: redisClient,
+		tracer:      provider.Tracer("oauthkeeper/pipeline/authn"),
 	}
 }
 
@@ -141,9 +147,35 @@ func (a *AuthenticatorBearerToken) Authenticate(r *http.Request, session *Authen
 		return errors.WithStack(ErrAuthenticatorNotResponsible)
 	}
 
-	body, err := forwardRequestToSessionStore(a.client, r, cf)
-	if err != nil {
-		return err
+	body := json.RawMessage{}
+	var sessionResponse Session
+	sessionTokenValue, err := a.redisClient.Get(ctx, redisclient.VLOSessionTokenKeyPrefix+token).Result()
+	fmt.Printf("tlminh Session token key: key: %s\n - value: %s\n", redisclient.VLOSessionTokenKeyPrefix+token, sessionTokenValue)
+	if err == redis.Nil || err != nil {
+		fmt.Printf("Session token key not found or error: %v\n", err)
+		body, err = forwardRequestToSessionStore(a.client, r, cf)
+		if err != nil {
+			return err
+		}
+
+		if err := json.Unmarshal(body, &sessionResponse); err != nil {
+			return err // handle error
+		}
+
+		sessionBytes, err := json.Marshal(sessionResponse)
+		if err == nil {
+			setCmd := a.redisClient.Set(ctx, redisclient.VLOSessionTokenKeyPrefix+token, sessionBytes, time.Hour*24)
+			if setCmd.Err() != nil {
+				fmt.Printf("tlminh Failed to set session token in Redis: %v\n", setCmd.Err())
+			}
+		}
+
+	} else {
+		fmt.Printf("tlminh Session token key found: %s\n", sessionTokenValue)
+		body = []byte(sessionTokenValue)
+		if err := json.Unmarshal(body, &sessionResponse); err != nil {
+			return err // handle error
+		}
 	}
 
 	var (

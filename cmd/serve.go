@@ -4,7 +4,11 @@
 package cmd
 
 import (
+	"net/http"
+
 	"github.com/spf13/cobra"
+
+	_ "net/http/pprof"
 
 	"github.com/ory/oathkeeper/cmd/server"
 	"github.com/ory/oathkeeper/x"
@@ -23,6 +27,9 @@ on configuration options, open the configuration documentation:
 >> https://www.ory.sh/oathkeeper/docs/configuration <<
 `,
 	Run: func(cmd *cobra.Command, args []string) {
+		go func() {
+			http.ListenAndServe(":6060", nil) // bind to all interfaces for container access
+		}()
 		server.RunServe(x.Version, x.Commit, x.Date)(cmd, args)
 	},
 }

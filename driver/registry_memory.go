@@ -28,6 +28,7 @@ import (
 	"github.com/ory/oathkeeper/pipeline/authn"
 	"github.com/ory/oathkeeper/pipeline/authz"
 	"github.com/ory/oathkeeper/pipeline/mutate"
+	redisclient "github.com/ory/oathkeeper/redis"
 	"github.com/ory/oathkeeper/rule"
 )
 
@@ -63,6 +64,8 @@ type RegistryMemory struct {
 	authorizers    map[string]authz.Authorizer
 	mutators       map[string]mutate.Mutator
 	errors         map[string]pe.Handler
+
+	redisClient *redisclient.RedisClient
 }
 
 func (r *RegistryMemory) Init() {
@@ -71,6 +74,18 @@ func (r *RegistryMemory) Init() {
 		r.Logger().WithError(err).Fatal("Access rule watcher could not be initialized.")
 	}
 	_ = r.RuleRepository()
+}
+
+func (r *RegistryMemory) ConfigProvider() configuration.Provider {
+	return r.c
+}
+
+func (r *RegistryMemory) GetRedisClient() *redisclient.RedisClient {
+	if r.redisClient == nil {
+		r.redisClient = redisclient.NewRedisClient(r)
+	}
+
+	return r.redisClient
 }
 
 func (r *RegistryMemory) RuleFetcher() rule.Fetcher {
@@ -358,7 +373,7 @@ func (r *RegistryMemory) prepareAuthn() {
 		interim := []authn.Authenticator{
 			authn.NewAuthenticatorAnonymous(r.c),
 			authn.NewAuthenticatorCookieSession(r.c, r.trc.Provider()),
-			authn.NewAuthenticatorBearerToken(r.c, r.trc.Provider()),
+			authn.NewAuthenticatorBearerToken(r.c, r.trc.Provider(), r.GetRedisClient()),
 			authn.NewAuthenticatorJWT(r.c, r),
 			authn.NewAuthenticatorNoOp(r.c),
 			authn.NewAuthenticatorOAuth2ClientCredentials(r.c, r.Logger()),

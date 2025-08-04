@@ -182,6 +182,16 @@ func (v *KoanfProvider) CORSOptions(iface string) cors.Options {
 	return opts
 }
 
+func (v *KoanfProvider) RedisConfig() (*RedisConfig, error) {
+	var redisConfig RedisConfig
+	if err := v.source.Unmarshal("redis", &redisConfig); err != nil {
+		return nil, errors.WithStack(err)
+	}
+
+	v.l.WithField("redis", redisConfig).Info("Using Redis configuration")
+	return &redisConfig, nil
+}
+
 func (v *KoanfProvider) CORS(iface string) (cors.Options, bool) {
 	return v.source.CORS("serve."+iface, cors.Options{})
 }
