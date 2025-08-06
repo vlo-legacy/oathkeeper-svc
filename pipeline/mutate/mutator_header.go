@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"sync"
 	"text/template"
 
 	"github.com/ory/oathkeeper/driver/configuration"
@@ -25,10 +26,17 @@ type MutatorHeaderConfig struct {
 type MutatorHeader struct {
 	c configuration.Provider
 	t *template.Template
+
+	configCache map[string]*MutatorHeaderConfig
+	cacheLock   sync.RWMutex
 }
 
 func NewMutatorHeader(c configuration.Provider) *MutatorHeader {
-	return &MutatorHeader{c: c, t: x.NewTemplate("header")}
+	return &MutatorHeader{
+		c:           c,
+		t:           x.NewTemplate("header"),
+		configCache: make(map[string]*MutatorHeaderConfig),
+	}
 }
 
 func (a *MutatorHeader) GetID() string {
@@ -79,10 +87,22 @@ func (a *MutatorHeader) Validate(config json.RawMessage) error {
 }
 
 func (a *MutatorHeader) config(config json.RawMessage) (*MutatorHeaderConfig, error) {
+	key := string(config)
+	a.cacheLock.RLock()
+	cached := a.configCache[key]
+	a.cacheLock.RUnlock()
+	if cached != nil {
+		return cached, nil
+	}
+
 	var c MutatorHeaderConfig
 	if err := a.c.MutatorConfig(a.GetID(), config, &c); err != nil {
 		return nil, NewErrMutatorMisconfigured(a, err)
 	}
+
+	a.cacheLock.Lock()
+	a.configCache[key] = &c
+	a.cacheLock.Unlock()
 
 	return &c, nil
 }

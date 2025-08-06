@@ -40,6 +40,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.Error(t, err, "%#v", errors.Cause(err))
 		})
@@ -51,6 +52,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Equal(t, &AuthenticationSession{
@@ -67,6 +69,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "preserve_query": false}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -85,6 +88,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "preserve_path": true, "preserve_query": true}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -103,6 +107,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s/configured/path?q=configured-query", "preserve_path": true, "preserve_query": true}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -121,6 +126,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s/configured/path?q=configured-query", "force_method": "GET"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -138,6 +144,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "preserve_host": true}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -159,6 +166,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "additional_headers": {"X-Forwarded-Host": "not-some-host", "X-Foo": "bar"}, "preserve_host": true}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Len(t, requestRecorder.requests, 1)
@@ -179,6 +187,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			assert.Len(t, requestRecorder.requests, 1)
 			assert.Len(t, requestRecorder.bodies, 1)
@@ -194,6 +203,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"only": ["session", "sid"], "check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			assert.Equal(t, errors.Cause(err), ErrAuthenticatorNotResponsible)
 			assert.Empty(t, requestRecorder.requests)
@@ -206,6 +216,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			assert.Equal(t, errors.Cause(err), ErrAuthenticatorNotResponsible)
 			assert.Empty(t, requestRecorder.requests)
@@ -218,6 +229,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"only": ["session", "sid"], "check_session_url": "%s"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 		})
@@ -229,6 +241,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "extra_from": "session"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Equal(t, &AuthenticationSession{
@@ -244,6 +257,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "subject_from": "identity.id", "extra_from": "@this"}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Equal(t, &AuthenticationSession{
@@ -271,6 +285,7 @@ func TestAuthenticatorCookieSession(t *testing.T) {
 				session,
 				json.RawMessage(fmt.Sprintf(`{"check_session_url": "%s", "subject_from": "identity.id", "extra_from": "@this", "forward_http_headers": ["X-User"]}`, testServer.URL)),
 				nil,
+				"",
 			)
 			require.NoError(t, err, "%#v", errors.Cause(err))
 			assert.Equal(t, &AuthenticationSession{

@@ -23,7 +23,7 @@ func NewAuthenticatorUnauthorized(c configuration.Provider) *AuthenticatorUnauth
 	return &AuthenticatorUnauthorized{c: c}
 }
 
-func (a *AuthenticatorUnauthorized) Validate(config json.RawMessage) error {
+func (a *AuthenticatorUnauthorized) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
@@ -38,6 +38,6 @@ func (a *AuthenticatorUnauthorized) GetID() string {
 	return "unauthorized"
 }
 
-func (a *AuthenticatorUnauthorized) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) error {
+func (a *AuthenticatorUnauthorized) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) error {
 	return errors.WithStack(helper.ErrUnauthorized)
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pkg/errors"
@@ -81,6 +82,9 @@ type AuthenticatorBearerToken struct {
 	client      *http.Client
 	redisClient *redisclient.RedisClient
 	tracer      trace.Tracer
+
+	configCache map[string]*AuthenticatorBearerTokenConfiguration
+	cacheLock   sync.RWMutex
 }
 
 var _ AuthenticatorForwardConfig = new(AuthenticatorBearerTokenConfiguration)
@@ -96,6 +100,7 @@ func NewAuthenticatorBearerToken(c configuration.Provider, provider trace.Tracer
 		},
 		redisClient: redisClient,
 		tracer:      provider.Tracer("oauthkeeper/pipeline/authn"),
+		configCache: make(map[string]*AuthenticatorBearerTokenConfiguration),
 	}
 }
 
@@ -103,18 +108,26 @@ func (a *AuthenticatorBearerToken) GetID() string {
 	return "bearer_token"
 }
 
-func (a *AuthenticatorBearerToken) Validate(config json.RawMessage) error {
+func (a *AuthenticatorBearerToken) Validate(config json.RawMessage, handler string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
 
-	_, err := a.Config(config)
+	_, err := a.Config(config, handler)
 	return err
 }
 
-func (a *AuthenticatorBearerToken) Config(config json.RawMessage) (*AuthenticatorBearerTokenConfiguration, error) {
+func (a *AuthenticatorBearerToken) Config(config json.RawMessage, handler string) (*AuthenticatorBearerTokenConfiguration, error) {
 	var c AuthenticatorBearerTokenConfiguration
-	if err := a.c.AuthenticatorConfig(a.GetID(), config, &c); err != nil {
+
+	keyAuthenticator := fmt.Sprintf("%s:%s", a.GetID(), handler)
+	a.cacheLock.RLock()
+	configCache := a.configCache[keyAuthenticator]
+	a.cacheLock.RUnlock()
+
+	if configCache != nil {
+		return configCache, nil
+	} else if err := a.c.AuthenticatorConfig(a.GetID(), config, &c); err != nil {
 		return nil, NewErrAuthenticatorMisconfigured(a, err)
 	}
 
@@ -129,15 +142,18 @@ func (a *AuthenticatorBearerToken) Config(config json.RawMessage) (*Authenticato
 	// Add Authorization and Cookie headers for backward compatibility
 	c.ForwardHTTPHeaders = append(c.ForwardHTTPHeaders, []string{header.Authorization}...)
 
+	a.cacheLock.Lock()
+	a.configCache[keyAuthenticator] = &c
+	a.cacheLock.Unlock()
 	return &c, nil
 }
 
-func (a *AuthenticatorBearerToken) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) (err error) {
+func (a *AuthenticatorBearerToken) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, handler string) (err error) {
 	ctx, span := a.tracer.Start(r.Context(), "pipeline.authn.AuthenticatorBearerToken.Authenticate")
 	defer otelx.End(span, &err)
 	r = r.WithContext(ctx)
 
-	cf, err := a.Config(config)
+	cf, err := a.Config(config, handler)
 	if err != nil {
 		return err
 	}

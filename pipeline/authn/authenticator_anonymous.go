@@ -29,7 +29,7 @@ func NewAuthenticatorAnonymous(c configuration.Provider) *AuthenticatorAnonymous
 	}
 }
 
-func (a *AuthenticatorAnonymous) Validate(config json.RawMessage) error {
+func (a *AuthenticatorAnonymous) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
@@ -51,7 +51,7 @@ func (a *AuthenticatorAnonymous) Config(config json.RawMessage) (*AuthenticatorA
 	return &c, nil
 }
 
-func (a *AuthenticatorAnonymous) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) error {
+func (a *AuthenticatorAnonymous) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) error {
 	if len(r.Header.Get("Authorization")) != 0 {
 		return errors.WithStack(ErrAuthenticatorNotResponsible)
 	}

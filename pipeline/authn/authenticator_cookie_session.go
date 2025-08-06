@@ -101,7 +101,7 @@ func (a *AuthenticatorCookieSession) GetID() string {
 	return "cookie_session"
 }
 
-func (a *AuthenticatorCookieSession) Validate(config json.RawMessage) error {
+func (a *AuthenticatorCookieSession) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
@@ -130,7 +130,7 @@ func (a *AuthenticatorCookieSession) Config(config json.RawMessage) (*Authentica
 	return &c, nil
 }
 
-func (a *AuthenticatorCookieSession) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) (err error) {
+func (a *AuthenticatorCookieSession) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) (err error) {
 	ctx, span := a.tracer.Start(r.Context(), "pipeline.authn.AuthenticatorCookieSession.Authenticate")
 	defer otelx.End(span, &err)
 	r = r.WithContext(ctx)

@@ -313,7 +313,7 @@ func TestAuthenticatorBearerToken(t *testing.T) {
 					originalHeaders[k] = v
 				}
 
-				err = pipelineAuthenticator.Authenticate(tc.r, sess, tc.config, nil)
+				err = pipelineAuthenticator.Authenticate(tc.r, sess, tc.config, nil, "")
 				if tc.expectErr {
 					require.Error(t, err)
 					if tc.expectExactErr != nil {

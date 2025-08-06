@@ -48,7 +48,7 @@ func (v *ValidatorDefault) validateAuthenticators(r *Rule) error {
 			return herodot.ErrInternalServerError.WithReasonf(`Value "%s" of "authenticators[%d]" is not in list of supported authenticators: %v`, a.Handler, k, v.r.AvailablePipelineAuthenticators()).WithTrace(err).WithDebug(err.Error())
 		}
 
-		if err := auth.Validate(a.Config); err != nil {
+		if err := auth.Validate(a.Config, a.Handler); err != nil {
 			return err
 		}
 	}

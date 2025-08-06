@@ -595,7 +595,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 				tc.config, _ = sjson.SetBytes(tc.config, "pre_authorization.token_url", ts.URL+"/oauth2/token")
 
 				sess := new(AuthenticationSession)
-				err = a.Authenticate(tc.r, sess, tc.config, nil)
+				err = a.Authenticate(tc.r, sess, tc.config, nil, "")
 				if tc.expectErr {
 					require.Error(t, err)
 					if tc.expectExactErr != nil {
@@ -689,7 +689,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 			t.Run("case=initial request succeeds and caches", func(t *testing.T) {
 				config := setup(t, `{ "required_scope": [], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 
-				err = a.Authenticate(r, expected, config, nil)
+				err = a.Authenticate(r, expected, config, nil, "")
 				require.NoError(t, err)
 				assertHandlerWasCalled(t)
 			})
@@ -700,7 +700,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 				config := setup(t, `{ "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 				sess := new(AuthenticationSession)
 
-				err = a.Authenticate(r, sess, config, nil)
+				err = a.Authenticate(r, sess, config, nil, "")
 				require.NoError(t, err)
 				assertCacheWasUsed(t)
 				assertx.EqualAsJSON(t, expected, sess)
@@ -710,7 +710,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 				config := setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 				sess := new(AuthenticationSession)
 
-				err = a.Authenticate(r, sess, config, nil)
+				err = a.Authenticate(r, sess, config, nil, "")
 				require.NoError(t, err)
 				assertHandlerWasCalled(t)
 				assertx.EqualAsJSON(t, expected, sess)
@@ -720,7 +720,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 				config := setup(t, `{ "required_scope": ["scope-b"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 				sess := new(AuthenticationSession)
 
-				err = a.Authenticate(r, sess, config, nil)
+				err = a.Authenticate(r, sess, config, nil, "")
 				require.Error(t, err)
 				assertHandlerWasCalled(t)
 			})
@@ -737,9 +737,9 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 					config := setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 
 					// Also doesn't use the cache the second time
-					require.Error(t, a.Authenticate(r, expected, config, nil))
+					require.Error(t, a.Authenticate(r, expected, config, nil, ""))
 					assertHandlerWasCalled(t)
-					require.Error(t, a.Authenticate(r, expected, config, nil))
+					require.Error(t, a.Authenticate(r, expected, config, nil, ""))
 					assertHandlerWasCalled(t)
 				})
 			}
@@ -753,14 +753,14 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 			// The initial request
 			config := setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 
-			require.NoError(t, a.Authenticate(r, expected, config, nil))
+			require.NoError(t, a.Authenticate(r, expected, config, nil, ""))
 			assertHandlerWasCalled(t)
 
 			t.Run("case=request succeeds and uses the cache", func(t *testing.T) {
 				config := setup(t, `{ "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 				sess := new(AuthenticationSession)
 
-				err = a.Authenticate(r, sess, config, nil)
+				err = a.Authenticate(r, sess, config, nil, "")
 				require.NoError(t, err)
 				assertCacheWasUsed(t)
 				assertx.EqualAsJSON(t, expected, sess)
@@ -770,7 +770,7 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 				config := setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
 				sess := new(AuthenticationSession)
 
-				err = a.Authenticate(r, sess, config, nil)
+				err = a.Authenticate(r, sess, config, nil, "")
 				require.NoError(t, err)
 				assertCacheWasUsed(t)
 				assertx.EqualAsJSON(t, expected, sess)
@@ -779,48 +779,48 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 			t.Run("case=requests a scope the token does not have", func(t *testing.T) {
 				require.Error(t, a.Authenticate(r, new(AuthenticationSession),
 					setup(t, `{ "required_scope": ["scope-b"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`),
-					nil))
+					nil, ""))
 			})
 
 			t.Run("case=requests an audience which the token does not have", func(t *testing.T) {
 				require.Error(t, a.Authenticate(r, new(AuthenticationSession),
 					setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["not-audience"] }`),
-					nil))
+					nil, ""))
 			})
 
 			t.Run("case=does not trust the issuer", func(t *testing.T) {
 				require.Error(t, a.Authenticate(r, new(AuthenticationSession),
 					setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["not-foo", "bar"], "target_audience": ["audience"] }`),
-					nil))
+					nil, ""))
 			})
 
 			t.Run("case=respects the expiry time", func(t *testing.T) {
 				setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"] }`)
-				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil))
+				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil, ""))
 				time.Sleep(2 * time.Second)
-				require.Error(t, a.Authenticate(r, new(AuthenticationSession), config, nil))
+				require.Error(t, a.Authenticate(r, new(AuthenticationSession), config, nil, ""))
 			})
 
 			t.Run("case=cache cleared after ttl", func(t *testing.T) {
 				//time.Sleep(time.Second)
 				config := setup(t, `{ "required_scope": ["scope-a"], "trusted_issuers": ["foo", "bar"], "target_audience": ["audience"], "cache": { "ttl": "100ms" } }`)
 
-				require.NoError(t, a.Authenticate(r, expected, config, nil))
+				require.NoError(t, a.Authenticate(r, expected, config, nil, ""))
 				assertHandlerWasCalled(t)
 
 				// wait cache to save value
 				time.Sleep(time.Millisecond * 10)
 
-				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil))
+				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil, ""))
 				assertCacheWasUsed(t)
 				time.Sleep(50 * time.Millisecond)
 
-				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil))
+				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil, ""))
 				assertCacheWasUsed(t)
 				time.Sleep(50 * time.Millisecond)
 
 				// cache should have been cleared
-				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil))
+				require.NoError(t, a.Authenticate(r, new(AuthenticationSession), config, nil, ""))
 				assertHandlerWasCalled(t)
 			})
 		})
@@ -828,16 +828,16 @@ func TestAuthenticatorOAuth2Introspection(t *testing.T) {
 
 	t.Run("method=validate", func(t *testing.T) {
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2TokenIntrospectionIsEnabled, false)
-		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":""}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":""}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2TokenIntrospectionIsEnabled, true)
-		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":""}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":""}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2TokenIntrospectionIsEnabled, false)
-		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":"/oauth2/token"}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":"/oauth2/token"}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2TokenIntrospectionIsEnabled, true)
-		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":"/oauth2/token"}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"introspection_url":"/oauth2/token"}`), ""))
 	})
 
 	t.Run("method=config", func(t *testing.T) {

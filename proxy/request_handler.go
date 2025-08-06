@@ -192,7 +192,7 @@ func (d *requestHandler) HandleRequest(r *http.Request, rl *rule.Rule) (session 
 			return nil, err
 		}
 
-		if err := anh.Validate(a.Config); err != nil {
+		if err := anh.Validate(a.Config, a.Handler); err != nil {
 			d.r.Logger().WithError(err).
 				WithFields(fields).
 				WithField("granted", false).
@@ -202,7 +202,7 @@ func (d *requestHandler) HandleRequest(r *http.Request, rl *rule.Rule) (session 
 			return nil, err
 		}
 
-		err = anh.Authenticate(r, session, a.Config, rl)
+		err = anh.Authenticate(r, session, a.Config, rl, a.Handler)
 		if err != nil {
 			switch errors.Cause(err).Error() {
 			case authn.ErrAuthenticatorNotResponsible.Error():

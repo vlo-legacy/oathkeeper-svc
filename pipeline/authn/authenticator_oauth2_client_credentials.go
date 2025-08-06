@@ -64,7 +64,7 @@ func (a *AuthenticatorOAuth2ClientCredentials) GetID() string {
 	return "oauth2_client_credentials"
 }
 
-func (a *AuthenticatorOAuth2ClientCredentials) Validate(config json.RawMessage) error {
+func (a *AuthenticatorOAuth2ClientCredentials) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
@@ -194,7 +194,7 @@ func (a *AuthenticatorOAuth2ClientCredentials) tokenToCache(config *Authenticato
 	}
 }
 
-func (a *AuthenticatorOAuth2ClientCredentials) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) error {
+func (a *AuthenticatorOAuth2ClientCredentials) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) error {
 	cf, err := a.Config(config)
 	if err != nil {
 		return err

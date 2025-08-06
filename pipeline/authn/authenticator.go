@@ -25,9 +25,9 @@ var ErrAuthenticatorNotEnabled = herodot.DefaultError{
 }
 
 type Authenticator interface {
-	Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, rule pipeline.Rule) error
+	Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, rule pipeline.Rule, handler string) error
 	GetID() string
-	Validate(config json.RawMessage) error
+	Validate(config json.RawMessage, handler string) error
 }
 
 func NewErrAuthenticatorNotEnabled(a Authenticator) *herodot.DefaultError {

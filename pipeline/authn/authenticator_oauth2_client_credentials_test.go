@@ -119,7 +119,7 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 				})
 
 				session := new(authn.AuthenticationSession)
-				err := a.Authenticate(authOkDynamic("cache-case-1"), session, c, nil)
+				err := a.Authenticate(authOkDynamic("cache-case-1"), session, c, nil, "")
 
 				require.NoError(t, err)
 
@@ -141,8 +141,7 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 				})
 
 				session := new(authn.AuthenticationSession)
-				err := a.Authenticate(authOkDynamic("cache-case-2"), session, c, nil)
-
+				err := a.Authenticate(authOkDynamic("cache-case-2"), session, c, nil, "")
 				require.NoError(t, err)
 
 				// wait for cache to expire
@@ -171,7 +170,7 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 				})
 
 				session := new(authn.AuthenticationSession)
-				err := a.Authenticate(authOkDynamic("cache-case-3"), session, c, nil)
+				err := a.Authenticate(authOkDynamic("cache-case-3"), session, c, nil, "")
 
 				require.NoError(t, err)
 
@@ -205,13 +204,13 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 
 				session := new(authn.AuthenticationSession)
 				// First request
-				err = a.Authenticate(authOkDynamic("cache-case-4"), session, json.RawMessage(`{ "token_url": "`+ts.URL+`/oauth2/token", "cache": { "enabled": true } }`), nil)
+				err = a.Authenticate(authOkDynamic("cache-case-4"), session, json.RawMessage(`{ "token_url": "`+ts.URL+`/oauth2/token", "cache": { "enabled": true } }`), nil, "")
 
 				// wait cache to save value
 				time.Sleep(time.Millisecond * 10)
 
 				// Second request to test caching
-				err = a.Authenticate(authOkDynamic("cache-case-4"), session, json.RawMessage(`{ "token_url": "`+ts.URL+`/oauth2/token", "cache": { "enabled": true } }`), nil)
+				err = a.Authenticate(authOkDynamic("cache-case-4"), session, json.RawMessage(`{ "token_url": "`+ts.URL+`/oauth2/token", "cache": { "enabled": true } }`), nil, "")
 
 				require.NoError(t, err)
 
@@ -253,13 +252,13 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 
 				session := new(authn.AuthenticationSession)
 				// First request
-				err = a.Authenticate(authOkDynamic("cache-case-5"), session, scopeConfig, nil)
+				err = a.Authenticate(authOkDynamic("cache-case-5"), session, scopeConfig, nil, "")
 
 				// wait cache to save value
 				time.Sleep(time.Millisecond * 10)
 
 				// Second request to check caching
-				err = a.Authenticate(authOkDynamic("cache-case-5"), session, scopeConfig, nil)
+				err = a.Authenticate(authOkDynamic("cache-case-5"), session, scopeConfig, nil, "")
 
 				require.NoError(t, err)
 
@@ -352,7 +351,7 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 			}
 
 			session := new(authn.AuthenticationSession)
-			err := a.Authenticate(tc.r, session, tc.config, nil)
+			err := a.Authenticate(tc.r, session, tc.config, nil, "")
 
 			if tc.expectErr != nil {
 				require.EqualError(t, errors.Cause(err), tc.expectErr.Error())
@@ -385,18 +384,18 @@ func TestAuthenticatorOAuth2ClientCredentials(t *testing.T) {
 
 	t.Run("method=validate", func(t *testing.T) {
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2ClientCredentialsIsEnabled, false)
-		require.Error(t, a.Validate(json.RawMessage(`{"token_url":""}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"token_url":""}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2ClientCredentialsIsEnabled, false)
-		require.Error(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`"}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`"}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2ClientCredentialsIsEnabled, true)
-		require.Error(t, a.Validate(json.RawMessage(`{"token_url":""}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"token_url":""}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2ClientCredentialsIsEnabled, true)
-		require.NoError(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`"}`)))
+		require.NoError(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`"}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorOAuth2ClientCredentialsIsEnabled, true)
-		require.NoError(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`","retry":{"give_up_after":"3s", "max_delay":"100ms"}}`)))
+		require.NoError(t, a.Validate(json.RawMessage(`{"token_url":"`+ts.URL+"/oauth2/token"+`","retry":{"give_up_after":"3s", "max_delay":"100ms"}}`), ""))
 	})
 }

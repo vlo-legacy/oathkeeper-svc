@@ -23,15 +23,15 @@ func TestAuthenticatorNoop(t *testing.T) {
 	assert.Equal(t, "noop", a.GetID())
 
 	t.Run("method=authenticate", func(t *testing.T) {
-		err := a.Authenticate(nil, nil, nil, nil)
+		err := a.Authenticate(nil, nil, nil, nil, "")
 		require.NoError(t, err)
 	})
 
 	t.Run("method=validate", func(t *testing.T) {
 		conf.SetForTest(t, configuration.AuthenticatorNoopIsEnabled, true)
-		require.NoError(t, a.Validate(nil))
+		require.NoError(t, a.Validate(nil, ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorNoopIsEnabled, false)
-		require.Error(t, a.Validate(nil))
+		require.Error(t, a.Validate(nil, ""))
 	})
 }

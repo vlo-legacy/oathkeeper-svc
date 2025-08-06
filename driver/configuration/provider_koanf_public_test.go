@@ -234,7 +234,7 @@ func TestKoanfProvider(t *testing.T) {
 		t.Run("authenticator=anonymous", func(t *testing.T) {
 			a := authn.NewAuthenticatorAnonymous(p)
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 
 			config, err := a.Config(nil)
 			require.NoError(t, err)
@@ -244,13 +244,13 @@ func TestKoanfProvider(t *testing.T) {
 		t.Run("authenticator=noop", func(t *testing.T) {
 			a := authn.NewAuthenticatorNoOp(p)
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 		})
 
 		t.Run("authenticator=cookie_session", func(t *testing.T) {
 			a := authn.NewAuthenticatorCookieSession(p, trace.NewNoopTracerProvider())
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 
 			config, err := a.Config(nil)
 			require.NoError(t, err)
@@ -262,7 +262,7 @@ func TestKoanfProvider(t *testing.T) {
 		t.Run("authenticator=jwt", func(t *testing.T) {
 			a := authn.NewAuthenticatorJWT(p, nil)
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 
 			config, err := a.Config(nil)
 			require.NoError(t, err)
@@ -278,7 +278,7 @@ func TestKoanfProvider(t *testing.T) {
 		t.Run("authenticator=oauth2_client_credentials", func(t *testing.T) {
 			a := authn.NewAuthenticatorOAuth2ClientCredentials(p, logger)
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 
 			config, err := a.Config(nil)
 			require.NoError(t, err)
@@ -288,7 +288,7 @@ func TestKoanfProvider(t *testing.T) {
 		t.Run("authenticator=oauth2_introspection", func(t *testing.T) {
 			a := authn.NewAuthenticatorOAuth2Introspection(p, logger, trace.NewNoopTracerProvider())
 			assert.True(t, p.AuthenticatorIsEnabled(a.GetID()))
-			require.NoError(t, a.Validate(nil))
+			require.NoError(t, a.Validate(nil, ""))
 
 			config, _, err := a.Config(nil)
 			require.NoError(t, err)

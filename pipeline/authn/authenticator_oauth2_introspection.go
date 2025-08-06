@@ -170,7 +170,7 @@ func (a *AuthenticatorOAuth2Introspection) tokenToCache(config *AuthenticatorOAu
 	}
 }
 
-func (a *AuthenticatorOAuth2Introspection) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) (err error) {
+func (a *AuthenticatorOAuth2Introspection) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) (err error) {
 	tp := trace.SpanFromContext(r.Context()).TracerProvider()
 	ctx, span := tp.Tracer("oauthkeeper/pipeline/authn").Start(r.Context(), "pipeline.authn.AuthenticatorOAuth2Introspection.Authenticate")
 	defer otelx.End(span, &err)
@@ -283,7 +283,7 @@ func (a *AuthenticatorOAuth2Introspection) Authenticate(r *http.Request, session
 	return nil
 }
 
-func (a *AuthenticatorOAuth2Introspection) Validate(config json.RawMessage) error {
+func (a *AuthenticatorOAuth2Introspection) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}

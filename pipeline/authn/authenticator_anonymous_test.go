@@ -32,7 +32,7 @@ func TestAuthenticatorAnonymous(t *testing.T) {
 			&http.Request{Header: http.Header{}},
 			session,
 			json.RawMessage(`{"subject":"anon"}`),
-			nil)
+			nil, "")
 		require.NoError(t, err)
 		assert.Equal(t, "anon", session.Subject)
 	})
@@ -42,15 +42,15 @@ func TestAuthenticatorAnonymous(t *testing.T) {
 			&http.Request{Header: http.Header{"Authorization": {"foo"}}},
 			session,
 			json.RawMessage(`{"subject":"anon"}`),
-			nil)
+			nil, "")
 		require.Error(t, err)
 	})
 
 	t.Run("method=validate", func(t *testing.T) {
 		conf.SetForTest(t, configuration.AuthenticatorAnonymousIsEnabled, true)
-		require.NoError(t, a.Validate(json.RawMessage(`{"subject":"foo"}`)))
+		require.NoError(t, a.Validate(json.RawMessage(`{"subject":"foo"}`), ""))
 
 		conf.SetForTest(t, configuration.AuthenticatorAnonymousIsEnabled, false)
-		require.Error(t, a.Validate(json.RawMessage(`{"subject":"foo"}`)))
+		require.Error(t, a.Validate(json.RawMessage(`{"subject":"foo"}`), ""))
 	})
 }

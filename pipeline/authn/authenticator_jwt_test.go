@@ -327,7 +327,7 @@ func TestAuthenticatorJWT(t *testing.T) {
 
 				tc.config, _ = sjson.Set(tc.config, "jwks_urls", keys)
 				session := new(AuthenticationSession)
-				err := a.Authenticate(tc.r, session, json.RawMessage([]byte(tc.config)), nil)
+				err := a.Authenticate(tc.r, session, json.RawMessage([]byte(tc.config)), nil, "")
 				if tc.expectErr {
 					require.Error(t, err)
 					if tc.expectCode != 0 {

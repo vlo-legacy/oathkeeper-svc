@@ -23,7 +23,7 @@ func (a *AuthenticatorNoOp) GetID() string {
 	return "noop"
 }
 
-func (a *AuthenticatorNoOp) Validate(config json.RawMessage) error {
+func (a *AuthenticatorNoOp) Validate(config json.RawMessage, _ string) error {
 	if !a.c.AuthenticatorIsEnabled(a.GetID()) {
 		return NewErrAuthenticatorNotEnabled(a)
 	}
@@ -34,6 +34,6 @@ func (a *AuthenticatorNoOp) Validate(config json.RawMessage) error {
 	return nil
 }
 
-func (a *AuthenticatorNoOp) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule) error {
+func (a *AuthenticatorNoOp) Authenticate(r *http.Request, session *AuthenticationSession, config json.RawMessage, _ pipeline.Rule, _ string) error {
 	return nil
 }

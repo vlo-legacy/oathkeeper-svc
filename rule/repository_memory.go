@@ -115,8 +115,8 @@ func (m *RepositoryMemory) Match(ctx context.Context, method string, u *url.URL,
 		return nil, errors.WithStack(errors.New("nil URL provided"))
 	}
 
-	m.Lock()
-	defer m.Unlock()
+	m.RLock()
+	defer m.RUnlock()
 
 	var rules []*Rule
 	for k := range m.rules {
