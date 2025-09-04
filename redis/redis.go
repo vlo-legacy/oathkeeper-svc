@@ -38,7 +38,7 @@ func NewRedisClient(d RedisClientDependencies) *RedisClient {
 
 	statusCmd := client.Ping(context.Background()) // Test connection to Redis
 	if statusCmd.Err() != nil {
-		panic("Failed to connect to Redis: " + statusCmd.Err().Error())
+		fmt.Println("Failed to connect to Redis:", statusCmd.Err())
 	} else {
 		fmt.Println("Connected to Redis successfully")
 	}
