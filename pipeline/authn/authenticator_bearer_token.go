@@ -166,7 +166,7 @@ func (a *AuthenticatorBearerToken) Authenticate(r *http.Request, session *Authen
 	body := json.RawMessage{}
 	var sessionResponse Session
 	sessionTokenValue, err := a.redisClient.Get(ctx, redisclient.VLOSessionTokenKeyPrefix+token).Result()
-	fmt.Printf("tlminh Session token key: key: %s\n - value: %s\n", redisclient.VLOSessionTokenKeyPrefix+token, sessionTokenValue)
+	fmt.Printf("Session token key: key: %s\n - value: %s\n", redisclient.VLOSessionTokenKeyPrefix+token, sessionTokenValue)
 	if err == redis.Nil || err != nil {
 		fmt.Printf("Session token key not found or error: %v\n", err)
 		body, err = forwardRequestToSessionStore(a.client, r, cf)
