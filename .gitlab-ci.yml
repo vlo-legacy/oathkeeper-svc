@@ -9,30 +9,6 @@ variables:
 
 include:
   - project: 'f19/vlo/cicd'
+    file: build-kratos.yaml
+  - project: 'f19/vlo/cicd'
     file: deploy.yaml
-
-build-kratos:
-  stage: build
-  image: docker:20.10.16
-  services:
-    - name: docker:20.10.16-dind
-      alias: docker
-      command: ["--tls=false", "--insecure-registry=192.168.24.101:5000"]
-  tags:
-    - docker
-  variables:
-    image_tag: $CI_COMMIT_SHA
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - apk add --no-cache make bash go
-  script:
-    - export CI_PROJECT_TITLE=$(echo "VLO-${CI_PROJECT_TITLE}" | tr '[:upper:]' '[:lower:]')
-    - export IMAGE_NAME=$REGISTRY_URL/repository/docker_registry/$CI_PROJECT_TITLE:latest
-    - make docker
-    - docker login -u "admin" -p "Haha123" "$REGISTRY_URL"
-    - docker push $REGISTRY_URL/repository/docker_registry/$CI_PROJECT_TITLE --all-tags
-    - docker rmi $REGISTRY_URL/repository/docker_registry/$CI_PROJECT_TITLE -f
-  only:
-    - dev
-
