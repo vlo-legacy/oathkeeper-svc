@@ -182,12 +182,12 @@ func (a *AuthenticatorBearerToken) Authenticate(r *http.Request, session *Authen
 		if err == nil {
 			setCmd := a.redisClient.Set(ctx, redisclient.VLOSessionTokenKeyPrefix+token, sessionBytes, time.Hour*24)
 			if setCmd.Err() != nil {
-				fmt.Printf("tlminh Failed to set session token in Redis: %v\n", setCmd.Err())
+				fmt.Printf("Failed to set session token in Redis: %v\n", setCmd.Err())
 			}
 		}
 
 	} else {
-		fmt.Printf("tlminh Session token key found: %s\n", sessionTokenValue)
+		fmt.Printf("Session token key found: %s\n", sessionTokenValue)
 		body = []byte(sessionTokenValue)
 		if err := json.Unmarshal(body, &sessionResponse); err != nil {
 			return err // handle error

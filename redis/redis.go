@@ -19,7 +19,7 @@ type RedisClientDependencies interface {
 
 type RedisClient struct {
 	d      RedisClientDependencies
-	client *redis.ClusterClient
+	client redis.UniversalClient
 }
 
 func NewRedisClient(d RedisClientDependencies) *RedisClient {
@@ -30,11 +30,22 @@ func NewRedisClient(d RedisClientDependencies) *RedisClient {
 	} else {
 		fmt.Println("Using Redis configuration:", redisConfig)
 	}
-	client := redis.NewClusterClient(&redis.ClusterOptions{
-		Addrs: []string{redisConfig.Address},
-	})
 
-	statusCmd := client.Ping(context.Background()) // Test connection to Redis
+	var client redis.UniversalClient
+
+	if redisConfig.ClusterMode {
+		client = redis.NewClusterClient(&redis.ClusterOptions{
+			Addrs: []string{redisConfig.Address},
+		})
+	} else {
+		client = redis.NewClient(&redis.Options{
+			Addr:     redisConfig.Address,
+			Password: redisConfig.Password,
+			DB:       0, // use default DB
+		})
+	}
+
+	statusCmd := client.Ping(context.Background())
 	if statusCmd.Err() != nil {
 		fmt.Println("Failed to connect to Redis:", statusCmd.Err())
 	} else {

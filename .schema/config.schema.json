@@ -1151,7 +1151,8 @@
       "properties": {
         "addr": { "type": "string" },
         "password": { "type": "string" },
-        "db": { "type": "integer" }
+        "db": { "type": "integer" },
+        "cluster_mode": { "type": "boolean", "default": true }
       }
     },
     "serve": {
