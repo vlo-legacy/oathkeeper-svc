@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/go-redis/redis/v8"
 	"github.com/ory/oathkeeper/driver/configuration"
+	"github.com/redis/go-redis/v9"
 )
 
 type RedisClientProvider interface {
@@ -19,21 +19,19 @@ type RedisClientDependencies interface {
 
 type RedisClient struct {
 	d      RedisClientDependencies
-	client *redis.Client
+	client *redis.ClusterClient
 }
 
 func NewRedisClient(d RedisClientDependencies) *RedisClient {
 	configProvider := d.ConfigProvider()
 	redisConfig, err := configProvider.RedisConfig()
 	if err != nil {
-		panic("Failed to get Redis configuration: " + err.Error())
+		fmt.Println("Failed to get Redis configuration: " + err.Error())
 	} else {
 		fmt.Println("Using Redis configuration:", redisConfig)
 	}
-	client := redis.NewClient(&redis.Options{
-		Addr:     redisConfig.Address,
-		Password: redisConfig.Password,
-		DB:       redisConfig.DB,
+	client := redis.NewClusterClient(&redis.ClusterOptions{
+		Addrs: []string{redisConfig.Address},
 	})
 
 	statusCmd := client.Ping(context.Background()) // Test connection to Redis
