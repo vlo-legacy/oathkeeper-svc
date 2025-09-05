@@ -16,7 +16,6 @@ import (
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
 	"go.opentelemetry.io/otel/trace"
 
-	"github.com/go-redis/redis/v8"
 	"github.com/ory/oathkeeper/driver/configuration"
 	"github.com/ory/oathkeeper/helper"
 	"github.com/ory/oathkeeper/pipeline"
@@ -24,6 +23,7 @@ import (
 	"github.com/ory/oathkeeper/x/header"
 	"github.com/ory/x/otelx"
 	"github.com/ory/x/stringsx"
+	"github.com/redis/go-redis/v9"
 )
 
 func init() {
