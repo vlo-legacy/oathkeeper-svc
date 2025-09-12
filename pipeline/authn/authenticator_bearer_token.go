@@ -4,6 +4,8 @@
 package authn
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -120,7 +122,10 @@ func (a *AuthenticatorBearerToken) Validate(config json.RawMessage, handler stri
 func (a *AuthenticatorBearerToken) Config(config json.RawMessage, handler string) (*AuthenticatorBearerTokenConfiguration, error) {
 	var c AuthenticatorBearerTokenConfiguration
 
-	keyAuthenticator := fmt.Sprintf("%s:%s", a.GetID(), handler)
+	configHash := sha256.Sum256(config)
+	configHashStr := hex.EncodeToString(configHash[:])
+	keyAuthenticator := fmt.Sprintf("%s:%s:%s", a.GetID(), handler, configHashStr)
+
 	a.cacheLock.RLock()
 	configCache := a.configCache[keyAuthenticator]
 	a.cacheLock.RUnlock()

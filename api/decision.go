@@ -45,8 +45,13 @@ func (h *DecisionHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next
 		r.URL.Scheme = x.OrDefaultString(r.Header.Get(xForwardedProto),
 			x.IfThenElseString(r.TLS != nil, "https", "http"))
 		r.URL.Host = x.OrDefaultString(r.Header.Get(xForwardedHost), r.Host)
-		r.URL.Path = x.OrDefaultString(strings.SplitN(r.Header.Get(xForwardedUri), "?", 2)[0], r.URL.Path[len(DecisionPath):])
-
+		uriParts := strings.SplitN(r.Header.Get(xForwardedUri), "?", 2)
+		r.URL.Path = x.OrDefaultString(uriParts[0], r.URL.Path[len(DecisionPath):])
+		if len(uriParts) > 1 {
+			r.URL.RawQuery = uriParts[1]
+		} else {
+			r.URL.RawQuery = ""
+		}
 		h.decisions(w, r)
 	} else {
 		next(w, r)
