@@ -8,21 +8,17 @@ type AuthenticationMethod struct {
 	CompletedAt time.Time `json:"completed_at"`
 }
 
-type IdentityTraits struct {
-	PhoneNumber string `json:"phoneNumber"`
-}
-
 type Identity struct {
-	ID             string         `json:"id"`
-	SchemaID       string         `json:"schema_id"`
-	SchemaURL      string         `json:"schema_url"`
-	State          string         `json:"state"`
-	StateChangedAt time.Time      `json:"state_changed_at"`
-	Traits         IdentityTraits `json:"traits"`
-	MetadataPublic interface{}    `json:"metadata_public"`
-	CreatedAt      time.Time      `json:"created_at"`
-	UpdatedAt      time.Time      `json:"updated_at"`
-	OrganizationID interface{}    `json:"organization_id"`
+	ID             string      `json:"id"`
+	SchemaID       string      `json:"schema_id"`
+	SchemaURL      string      `json:"schema_url"`
+	State          string      `json:"state"`
+	StateChangedAt time.Time   `json:"state_changed_at"`
+	Traits         interface{} `json:"traits"`
+	MetadataPublic interface{} `json:"metadata_public"`
+	CreatedAt      time.Time   `json:"created_at"`
+	UpdatedAt      time.Time   `json:"updated_at"`
+	OrganizationID interface{} `json:"organization_id"`
 }
 
 type Device struct {
